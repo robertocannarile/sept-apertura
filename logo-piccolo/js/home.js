@@ -339,7 +339,8 @@
         // #3F108A, un tono sotto lo sfondo #4F14AD (Roberto 23.09.26: "lascia quello scuro").
         // Provati e scartati: bianco, #7243BD (piu' chiaro, dal Figma "MacBook Pro 14_ - 15")
         // (10.12.26 provati e lasciati: colore "B" #4A13A4, sfocatura del pittogramma)
-        ctx.fillStyle = '#3F108A';
+        // window.SEPT_COLORE_SIMBOLO: le copie statiche di prova (GitHub) possono cambiarlo
+        ctx.fillStyle = window.SEPT_COLORE_SIMBOLO || '#3F108A';
         // coordinate della scena (come le tile) → segue anche lo zoom; scala attorno al centro
         ctx.translate(ox + HALF_W * sc, oy + HALF_H * sc);
         ctx.scale(sc * logoPace.s, sc * logoPace.s);
@@ -628,8 +629,19 @@
         it.fly.rot = Math.random() * 24 - 12;
         it.anim.s = lato / (Math.max(it.w, it.h) * q.sc);
       };
+      // (10.12 Roberto) con l'apertura piccola le grandi lasciano libero il logo al centro: si riprova
+      // la posizione (max 40 volte) finche' la foto, ruotata, non entra nel riquadro del logo + margine
+      const liberoW = W * 0.13, liberoH = H * 0.17;   // mezzo riquadro da lasciare libero attorno al centro
+      const copreLogo = (it, lato) => {
+        const q = puntoScena(W / 2, H / 2);
+        const cx = (it.x + it.fly.x - q.x) * q.sc, cy = (it.y + it.fly.y - q.y) * q.sc;
+        const mezzo = lato * 0.6;                       // mezza diagonale abbondante (ruotata di <=12 gradi)
+        return Math.abs(cx) < liberoW + mezzo && Math.abs(cy) < liberoH + mezzo;
+      };
       grandi.forEach((it, k) => {
-        sparsa(it, Math.min(W, H * 1.5) * (0.13 + Math.random() * 0.10));   // era 0.17-0.30
+        const lato = Math.min(W, H * 1.5) * (0.13 + Math.random() * 0.10);   // era 0.17-0.30
+        sparsa(it, lato);
+        for (let n = 0; APERTURA_PICCOLA && n < 40 && copreLogo(it, lato); n++) sparsa(it, lato);
         it.anim.o = 0;
         if (!it.imgFull) { const f = new Image(); f.decoding = 'async'; f.onload = () => { if (!it.fine) it.imgFull = f; }; f.src = it.src; }
         // l'ultima comparsa FINISCE entro VIDEO.pop (0.35 s di durata), cosi' nessuna e' ancora in movimento alla chiusura
