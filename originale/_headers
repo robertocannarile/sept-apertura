@@ -1,0 +1,12 @@
+# Cache dei file su Cloudflare (20.10.26). Senza, Cloudflare manda max-age=0 e il browser ricontrolla
+# CSS, JS, font e foto a OGNI cambio pagina (GitHub Pages li tiene 10 minuti).
+# Font e foto non cambiano mai sotto lo stesso nome (il pannello carica sempre file con nome nuovo);
+# CSS e JS solo un minuto, perche' a ogni pubblicazione cambiano (contenuti dentro home.js, campaigns.js…).
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=86400
+/css/*
+  Cache-Control: public, max-age=60
+/js/*
+  Cache-Control: public, max-age=60
