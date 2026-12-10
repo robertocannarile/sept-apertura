@@ -604,7 +604,7 @@
     // e 192 volano al loro posto nel simbolo, rimpicciolendo e raddrizzandosi. Niente simbolo dietro.
     // Le grandi usano la versione 700 px (it.src) per non sgranare; tornano alla 200 px alla fine.
     // `?entrata=vecchia` = l'entrata di prima (playEntryVecchia).
-    const VIDEO = { grandi: 56, pop: 1.7, sosta: 0.35, chiudi: 0.85 };   // (10.12) 34 → 56, un po' piu' piccole
+    const VIDEO = { grandi: 56, pop: 1.7, sosta: 0.35, chiudi: 0.7 };   // (10.12) 34 → 56, un po' piu' piccole
     const ENTRATA_VIDEO = !/[?&]entrata=vecchia/.test(location.search);
     function puntoScena(vx, vy) {           // punto dello SCHERMO → coordinate della scena
       const hw = SVG_W / (2 * cam.zoom), hh = SVG_H / (2 * cam.zoom);
@@ -654,9 +654,12 @@
       const via = VIDEO.pop + VIDEO.sosta;
       mescolati.forEach(it => {
         const d = via;   // (10.12 Roberto) partono TUTTE insieme (prima: +0-0.18 s a caso)
-        gsap.to(it.fly, { x: 0, y: 0, rot: 0, duration: VIDEO.chiudi, delay: d, ease: 'expo.inOut', overwrite: 'auto' });
-        gsap.to(it.anim, { s: 1, duration: VIDEO.chiudi, delay: d, ease: 'expo.inOut' });
-        if (it.anim.o === 0 && !grandi.includes(it)) gsap.to(it.anim, { o: 1, duration: 0.3, delay: d + 0.1, ease: 'power1.out' });
+        // (10.12 Roberto: "alcune si posizionano molto prima") con expo.inOut tutte rallentano alla fine e
+        // quelle con poca strada sembravano gia' arrivate. Con un'ACCELERAZIONE fino all'ultimo (power3.in)
+        // nessuna rallenta: arrivano tutte nello stesso istante, alla massima velocita' (come nel video).
+        gsap.to(it.fly, { x: 0, y: 0, rot: 0, duration: VIDEO.chiudi, delay: d, ease: 'power3.in', overwrite: 'auto' });
+        gsap.to(it.anim, { s: 1, duration: VIDEO.chiudi, delay: d, ease: 'power3.in' });
+        if (it.anim.o === 0 && !grandi.includes(it)) gsap.to(it.anim, { o: 1, duration: 0.25, delay: d, ease: 'power1.out' });
       });
       gsap.delayedCall(via + VIDEO.chiudi + 0.05, () => {
         // a misura di tile la 700 px e la 200 px sono identiche: si torna alla 200 px (56 bitmap da
