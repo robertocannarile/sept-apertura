@@ -649,7 +649,23 @@
         const s = it.anim.s;
         gsap.fromTo(it.anim, { o: 0, s: s * 1.12 }, { o: 1, s, duration: 0.35, delay: t0, ease: 'power2.out', overwrite: 'auto' });
       });
-      altre.forEach(it => { sparsa(it, Math.min(W, H * 1.5) * (0.05 + Math.random() * 0.08)); it.anim.o = 0; });
+      // (10.12 Roberto: "alcune appaiono dopo e si vanno a posizionare") le altre 136 NON compaiono piu' a
+      // schermo durante la chiusura: partono gia' visibili FUORI dai bordi, sulla retta centro → loro posto
+      // (cosi' entrano dal lato giusto), e volano dentro insieme alle grandi.
+      altre.forEach(it => {
+        const lato = Math.min(W, H * 1.5) * (0.05 + Math.random() * 0.06);
+        const fin = puntoScena(W / 2, H / 2);
+        const fx = (it.x - fin.x) * fin.sc, fy = (it.y - fin.y) * fin.sc;   // posto finale rispetto al centro, in px
+        const ang = Math.atan2(fy, fx) + (Math.random() - 0.5) * 0.6;
+        // distanza dal centro al bordo dello schermo in quella direzione, piu' mezza foto e un margine
+        const bordo = Math.min(Math.abs((W / 2) / (Math.cos(ang) || 1e-6)), Math.abs((H / 2) / (Math.sin(ang) || 1e-6)));
+        const r = bordo + lato * 0.75 + Math.random() * W * 0.12;
+        const q = puntoScena(W / 2 + Math.cos(ang) * r, H / 2 + Math.sin(ang) * r);
+        it.fly.x = q.x - it.x; it.fly.y = q.y - it.y;
+        it.fly.rot = Math.random() * 24 - 12;
+        it.anim.s = lato / (Math.max(it.w, it.h) * q.sc);
+        it.anim.o = 1;
+      });
       // CHIUSURA: tutte al loro posto
       const via = VIDEO.pop + VIDEO.sosta;
       mescolati.forEach(it => {
@@ -659,7 +675,6 @@
         // nessuna rallenta: arrivano tutte nello stesso istante, alla massima velocita' (come nel video).
         gsap.to(it.fly, { x: 0, y: 0, rot: 0, duration: VIDEO.chiudi, delay: d, ease: 'power3.in', overwrite: 'auto' });
         gsap.to(it.anim, { s: 1, duration: VIDEO.chiudi, delay: d, ease: 'power3.in' });
-        if (it.anim.o === 0 && !grandi.includes(it)) gsap.to(it.anim, { o: 1, duration: 0.25, delay: d, ease: 'power1.out' });
       });
       gsap.delayedCall(via + VIDEO.chiudi + 0.05, () => {
         // a misura di tile la 700 px e la 200 px sono identiche: si torna alla 200 px (56 bitmap da
